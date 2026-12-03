@@ -1,0 +1,10 @@
+{
+  "name": "Llaves de Amor",
+  "short_name": "Llaves de Amor",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1630",
+  "theme_color": "#0A1630",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

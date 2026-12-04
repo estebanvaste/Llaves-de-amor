@@ -39,6 +39,7 @@ La primera vez, la base de datos se crea y se llena sola con contenido de demost
 | **Biblia** | RV1909 completa y KJV, versículo y reto diarios, lector por capítulos, búsqueda, planes de lectura, temas, marcadores, favoritos, notas y racha de lectura |
 | **Asistente de Fe** | Respuestas en streaming. Las citas se resuelven en el servidor con el texto real de la Biblia y se muestran aparte, en tarjetas de Escritura. Etiqueta "Generado por IA" y aviso claro de que no es autoridad espiritual |
 | **Comunidades** | Públicas y privadas (con solicitud de acceso), categorías, publicaciones de la comunidad, eventos con asistencia o entradas, miembros y normas |
+| **Experiencias con Dios** | Testimonios **siempre anónimos** por tema (sanidad, provisión, perdón…), botón "Amén", reportes y moderación. La API nunca devuelve quién escribió cada experiencia |
 | **Muro de Oración** | Peticiones públicas, para seguidores o **anónimas** (el autor nunca sale en la API), botón "Oré por esto" con contador en tiempo real, novedades y peticiones respondidas |
 | **Perfil** | Avatar, bio, estadísticas, seguidores y seguidos, racha, logros, versículos favoritos, pestañas de publicaciones, videos, compartidos y guardados (privado), bloquear y reportar |
 | **Moderación** | Filtro automático, ocultado automático con 3 reportes, cola de revisión (retirar, restaurar, descartar, suspender) y bloqueo entre usuarios |

@@ -196,6 +196,21 @@ export async function seed() {
     run(`INSERT INTO plan_progress (user_id, plan_id, day) VALUES (?, 'salmos-de-paz', 1), (?, 'salmos-de-paz', 2)`, ids.demo, ids.demo);
     run(`UPDATE users SET streak = 4, best_streak = 9, chapters_read = 18, last_read_date = date('now', '-1 day') WHERE id = ?`, ids.demo);
 
+    // Experiencias con Dios (anónimas, de ejemplo).
+    const exps = [
+      ['esperanza.kenia', 'Oración respondida', 'Durante dos años pedí trabajo y nada salía. Una noche le dije a Dios que ya no sabía cómo orar, solo "aquí estoy". A la semana me llamaron de un lugar al que ni siquiera había enviado mi currículum: alguien de la iglesia me había recomendado sin decírmelo.', 'Lima, Perú', 6, 9],
+      ['samuel.camina', 'Restauración', 'Mi papá y yo no nos hablábamos desde hacía once años. Empecé a orar por él cada mañana, sin esperar nada. En su cumpleaños le escribí "te quiero" y me contestó con una foto de cuando yo era niño. Hoy comemos juntos los domingos.', '', 20, 12],
+      ['abi.fe', 'Paz en la tormenta', 'La noche antes de la cirugía de mi hija no podía respirar del miedo. Abrí la Biblia al azar en el Salmo 4: "En paz me acostaré, y asimismo dormiré". Dormí. La operación salió bien, pero lo que más recuerdo es esa paz que no venía de mí.', 'Monterrey, México', 30, 15],
+      ['teo.piensa', 'Llamado', 'Estaba a punto de dejar la fe porque tenía demasiadas preguntas. Un anciano de mi congregación me dijo: "Dios no le tiene miedo a tus preguntas". Esa frase me devolvió a la Biblia, y ahora estudio para servir.', '', 52, 7],
+      ['maria.lumen', 'Sanidad', 'Viví años con ansiedad y ataques de pánico. Dios usó a una psicóloga cristiana, a mi grupo pequeño y muchas noches de oración. No fue de un día para otro, pero hoy puedo decir que estoy en paz. Él también sana a través de personas.', 'Sevilla, España', 70, 18],
+      ['rutyelremanente', 'Provisión', 'Nos quedaba lo justo para el alquiler y la nevera estaba vacía. Al volver del culto había dos bolsas de mercado en la puerta, sin nota. Nunca supimos quién fue. Ese día mis hijos aprendieron que Dios ve.', 'Santiago, Chile', 96, 21],
+      ['pastor.daniel', 'Perdón', 'Alguien me hizo mucho daño en el ministerio. Pasé meses repitiendo la conversación en mi cabeza. Cuando por fin oré por esa persona con nombre y apellido, algo se soltó en mí. No cambió lo que pasó, pero me cambió a mí.', '', 130, 10],
+    ];
+    for (const [u, cat, body, place, h, amens] of exps) {
+      const r = run('INSERT INTO experiences (user_id, body, category, place, created_at) VALUES (?,?,?,?,?)', ids[u], body, cat, place || null, now() - h * H);
+      names.slice(0, amens).forEach(x => { if (x !== u) run('INSERT OR IGNORE INTO experience_amens (experience_id, user_id) VALUES (?, ?)', r.lastInsertRowid, ids[x]); });
+    }
+
     const n = [
       ['selahmusica', 'follow', 'Selah Colectivo comenzó a seguirte', 3], ['pastor.daniel', 'like', 'A Daniel Okafor le gustó tu publicación', 5],
       ['abi.fe', 'prayer', 'Abigail Moreno oró por tu petición 🙏', 8], ['teo.piensa', 'comment', 'Teo Marín comentó: "¿Quizás porque ellos mismos…"', 14],

@@ -840,6 +840,57 @@ app.delete('/api/prayers/:id', requireAuth, wrap((req, res) => {
   res.json({ ok: true });
 }));
 
+/* --------------------------- Experiencias con Dios -------------------------- */
+const EXP_CATS = ['Sanidad', 'Provisión', 'Paz en la tormenta', 'Familia', 'Perdón', 'Restauración', 'Oración respondida', 'Llamado', 'Otra'];
+const shapeExperience = (e, viewer) => ({
+  id: e.id, body: e.body, category: e.category, place: e.place || null, created_at: e.created_at,
+  amens: e.amens, amened: !!e.amened, mine: e.user_id === viewer, under_review: !!e.hidden,
+  // Nunca se devuelve user_id ni ningún dato de la autora.
+});
+app.get('/api/experiences', (req, res) => {
+  const viewer = req.user?.id || 0;
+  const params = { viewer };
+  let where = '(e.hidden = 0 OR e.user_id = $viewer)';
+  if (req.query.filter === 'mine') where += ' AND e.user_id = $viewer';
+  if (EXP_CATS.includes(req.query.category)) { where += ' AND e.category = $cat'; params.cat = req.query.category; }
+  const before = int(req.query.before);
+  if (before) { where += ' AND e.id < $before'; params.before = before; }
+  const rows = db.prepare(`SELECT e.*, (SELECT COUNT(*) FROM experience_amens WHERE experience_id = e.id) amens,
+    EXISTS(SELECT 1 FROM experience_amens WHERE experience_id = e.id AND user_id = $viewer) amened
+    FROM experiences e WHERE ${where} ORDER BY e.id DESC LIMIT 30`).all(params);
+  res.json({ experiences: rows.map(e => shapeExperience(e, viewer)), categories: EXP_CATS,
+    total: one('SELECT COUNT(*) n FROM experiences WHERE hidden = 0').n, next: rows.length === 30 ? rows.at(-1).id : null });
+});
+app.post('/api/experiences', requireAuth, rateLimit({ windowMs: 3600_000, max: 10 }), wrap((req, res) => {
+  const body = str(req.body.body, 3000, { required: true, name: 'Tu experiencia' });
+  if (body.length < 20) fail(400, 'Cuéntanos un poco más (al menos 20 caracteres).');
+  const category = EXP_CATS.includes(req.body.category) ? req.body.category : 'Otra';
+  const place = str(req.body.place, 60, { name: 'El lugar' }) || null;
+  const s = screen(`${body} ${place || ''}`);
+  const r = run('INSERT INTO experiences (user_id, body, category, place, hidden) VALUES (?,?,?,?,?)', req.user.id, body, category, place, s.flagged ? 1 : 0);
+  const id = Number(r.lastInsertRowid);
+  if (s.flagged) autoReport('experience', id, s.reason);
+  else realtime.broadcast('experience', { id });
+  res.status(201).json({ id, under_review: s.flagged });
+}));
+app.post('/api/experiences/:id/amen', requireAuth, wrap((req, res) => {
+  const e = one('SELECT * FROM experiences WHERE id = ? AND hidden = 0', int(req.params.id)) || fail(404, 'Experiencia no encontrada.');
+  const had = one('SELECT 1 FROM experience_amens WHERE experience_id = ? AND user_id = ?', e.id, req.user.id);
+  if (had) run('DELETE FROM experience_amens WHERE experience_id = ? AND user_id = ?', e.id, req.user.id);
+  else {
+    run('INSERT INTO experience_amens (experience_id, user_id) VALUES (?, ?)', e.id, req.user.id);
+    // Aviso a la autora sin revelar a nadie quién es.
+    if (e.user_id !== req.user.id) notify(e.user_id, { type: 'experience', entityType: 'experience', entityId: e.id, text: 'Alguien dijo «Amén» a la experiencia que compartiste 🙏' });
+  }
+  res.json({ amened: !had, amens: one('SELECT COUNT(*) n FROM experience_amens WHERE experience_id = ?', e.id).n });
+}));
+app.delete('/api/experiences/:id', requireAuth, wrap((req, res) => {
+  const e = one('SELECT * FROM experiences WHERE id = ?', int(req.params.id)) || fail(404, 'No encontrado.');
+  if (e.user_id !== req.user.id && !['admin', 'moderator'].includes(req.user.role)) fail(403, 'No permitido.');
+  run('DELETE FROM experiences WHERE id = ?', e.id);
+  res.json({ ok: true });
+}));
+
 /* ------------------------------ Notifications ----------------------------- */
 app.get('/api/notifications', requireAuth, (req, res) => {
   const rows = all(`SELECT n.*, u.username, u.display_name, u.avatar FROM notifications n LEFT JOIN users u ON u.id = n.actor_id
@@ -856,13 +907,13 @@ app.post('/api/notifications/read', requireAuth, (req, res) => {
 /* ------------------------------- Moderation ------------------------------- */
 const REPORT_REASONS = ['Spam o estafa', 'Acoso o intimidación', 'Discurso de odio', 'Desnudos o contenido sexual', 'Violencia o amenazas', 'Enseñanza falsa presentada como hecho', 'Riesgo de autolesión', 'Suplantación de identidad', 'Otro'];
 app.post('/api/reports', requireAuth, rateLimit({ windowMs: 3600_000, max: 30 }), wrap((req, res) => {
-  const target_type = ['post', 'comment', 'prayer', 'user'].includes(req.body.target_type) ? req.body.target_type : fail(400, 'Reporte no válido.');
+  const target_type = ['post', 'comment', 'prayer', 'user', 'experience'].includes(req.body.target_type) ? req.body.target_type : fail(400, 'Reporte no válido.');
   const target_id = int(req.body.target_id) || fail(400, 'Reporte no válido.');
   const reason = REPORT_REASONS.includes(req.body.reason) ? req.body.reason : 'Otro';
   run('INSERT INTO reports (reporter_id, target_type, target_id, reason, details) VALUES (?,?,?,?,?)', req.user.id, target_type, target_id, reason, str(req.body.details, 500));
   // Auto-hide content after multiple independent reports, pending review.
   const n = one(`SELECT COUNT(DISTINCT reporter_id) n FROM reports WHERE target_type = ? AND target_id = ? AND status = 'open'`, target_type, target_id).n;
-  const table = { post: 'posts', comment: 'comments', prayer: 'prayers' }[target_type];
+  const table = { post: 'posts', comment: 'comments', prayer: 'prayers', experience: 'experiences' }[target_type];
   if (table && n >= 3) run(`UPDATE ${table} SET hidden = 1 WHERE id = ?`, target_id);
   for (const mod of all(`SELECT id FROM users WHERE role IN ('admin','moderator')`)) realtime.toUser(mod.id, 'report', { target_type });
   res.status(201).json({ ok: true, message: 'Gracias. Nuestro equipo de moderación revisará este reporte.' });
@@ -873,6 +924,7 @@ function reportTarget(r) {
   if (r.target_type === 'post') { const p = one('SELECT p.*, u.username FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ?', r.target_id); return p && { text: p.body || p.verse_ref || '(publicación multimedia)', media_url: p.media_url, media_type: p.media_type, username: p.username, user_id: p.user_id, hidden: !!p.hidden }; }
   if (r.target_type === 'comment') { const c = one('SELECT c.*, u.username FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?', r.target_id); return c && { text: c.body, username: c.username, user_id: c.user_id, hidden: !!c.hidden }; }
   if (r.target_type === 'prayer') { const p = one('SELECT p.*, u.username FROM prayers p JOIN users u ON u.id = p.user_id WHERE p.id = ?', r.target_id); return p && { text: p.body, username: p.anonymous ? '(anónimo)' : p.username, user_id: p.user_id, hidden: !!p.hidden }; }
+  if (r.target_type === 'experience') { const e = one('SELECT * FROM experiences WHERE id = ?', r.target_id); return e && { text: e.body, username: '(anónimo)', user_id: e.user_id, hidden: !!e.hidden }; }
   if (r.target_type === 'user') { const u = one('SELECT * FROM users WHERE id = ?', r.target_id); return u && { text: u.bio, username: u.username, user_id: u.id, banned: !!u.banned }; }
 }
 app.get('/api/admin/reports', requireMod, (req, res) => {
@@ -888,7 +940,7 @@ app.get('/api/admin/stats', requireMod, (_req, res) => {
 app.post('/api/admin/reports/:id', requireMod, wrap((req, res) => {
   const r = one('SELECT * FROM reports WHERE id = ?', int(req.params.id)) || fail(404, 'Reporte no encontrado.');
   const action = req.body.action;
-  const table = { post: 'posts', comment: 'comments', prayer: 'prayers' }[r.target_type];
+  const table = { post: 'posts', comment: 'comments', prayer: 'prayers', experience: 'experiences' }[r.target_type];
   const t = reportTarget(r);
   tx(() => {
     if (action === 'remove' && table) run(`UPDATE ${table} SET hidden = 1 WHERE id = ?`, r.target_id);

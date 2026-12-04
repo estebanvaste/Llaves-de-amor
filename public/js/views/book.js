@@ -57,6 +57,8 @@ export async function render() {
     ${host ? html`<div class="card card-pad host-card"><a href="/u/${h.username}">${avatar(host.user, 'lg')}</a>
       <div class="grow"><b>${host.user.display_name}</b><div class="small muted">${host.user.bio || ''}</div></div>
       ${host.viewer.self ? '' : followBtn(h.username, host.viewer.following)}</div>` : ''}
+    <a class="card exp-cta" href="/experiencias"><span class="anon-avatar">${icon('quote', 'sm')}</span>
+      <div class="grow"><b>Experiencias con Dios</b><div class="small muted">Cuenta de forma anónima lo que Dios ha hecho en tu vida y lee las historias de otros.</div></div>${icon('left', 'sm flip')}</a>
     ${club ? html`<div class="section-title"><div><h2>${club.community.name}</h2><p>${club.community.members} miembros comparten lo que van leyendo</p></div><a class="link" href="/c/${CLUB}">Ver todo</a></div>
       <div class="feed">${club.posts.length ? club.posts.slice(0, 5).map(p => postCard(p)) : empty('message', 'Aún no hay conversaciones', 'Únete y comparte la primera.')}</div>` : ''}
     <p class="tiny faint center" style="margin-top:24px">Los textos bíblicos son de la Reina-Valera 1909 (dominio público).</p>`);

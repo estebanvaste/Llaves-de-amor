@@ -22,11 +22,11 @@ const ROUTES = [
   [/^\/asistente$/, 'ai'], [/^\/comunidades$/, 'communities'], [/^\/c\/([\w-]+)$/, 'community'],
   [/^\/oracion$/, 'prayer'], [/^\/u\/([\w.]+)$/, 'profile'], [/^\/p\/(\d+)$/, 'post'], [/^\/tag\/(.+)$/, 'tag'],
   [/^\/buscar$/, 'search'], [/^\/notificaciones$/, 'notifications'], [/^\/premium$/, 'premium'],
-  [/^\/moderacion$/, 'admin'], [/^\/libro$/, 'book'], [/^\/ajustes$/, 'settings'],
+  [/^\/moderacion$/, 'admin'], [/^\/libro$/, 'book'], [/^\/experiencias$/, 'experiences'], [/^\/ajustes$/, 'settings'],
 ];
 const VIEW_FILES = {
   home: 'home', discover: 'discover', videos: 'videos', bible: 'bible', ai: 'ai', communities: 'communities', community: 'communities',
-  prayer: 'prayer', profile: 'profile', post: 'home', tag: 'home', search: 'discover', book: 'book', notifications: 'misc', premium: 'misc', admin: 'misc', settings: 'misc',
+  prayer: 'prayer', profile: 'profile', post: 'home', tag: 'home', search: 'discover', book: 'book', experiences: 'experiences', notifications: 'misc', premium: 'misc', admin: 'misc', settings: 'misc',
 };
 const NAV = [
   { href: '/', label: 'Inicio', icon: 'home', view: 'home' },
@@ -37,6 +37,7 @@ const NAV = [
 ];
 const NAV2 = [
   { href: '/libro', label: 'Llaves de amor', icon: 'key', view: 'book' },
+  { href: '/experiencias', label: 'Experiencias con Dios', icon: 'quote', view: 'experiences' },
   { href: '/oracion', label: 'Muro de Oración', icon: 'pray', view: 'prayer' },
   { href: '/asistente', label: 'Asistente de Fe', icon: 'sparkles', view: 'ai' },
   { href: '/notificaciones', label: 'Notificaciones', icon: 'bell', view: 'notifications', badge: true },

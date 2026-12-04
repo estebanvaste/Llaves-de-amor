@@ -7,8 +7,8 @@ export async function render(ctx) {
 }
 
 /* ----------------------------- Notificaciones ----------------------------- */
-const N_ICON = { like: 'heart', comment: 'message', follow: 'user', repost: 'repeat', prayer: 'pray', mention: 'message', community: 'users', event: 'calendar', moderation: 'shield' };
-const nLink = n => n.entity_type === 'post' ? `/p/${n.entity_id}` : n.entity_type === 'prayer' ? '/oracion' : n.entity_type === 'user' && n.actor ? `/u/${n.actor.username}`
+const N_ICON = { like: 'heart', comment: 'message', follow: 'user', repost: 'repeat', prayer: 'pray', mention: 'message', community: 'users', event: 'calendar', moderation: 'shield', experience: 'quote' };
+const nLink = n => n.entity_type === 'post' ? `/p/${n.entity_id}` : n.entity_type === 'prayer' ? '/oracion' : n.entity_type === 'experience' ? '/experiencias?filtro=mias' : n.entity_type === 'user' && n.actor ? `/u/${n.actor.username}`
   : n.entity_type === 'community' ? '/comunidades' : '/notificaciones';
 async function notifications() {
   const main = layout('notifications');
@@ -69,7 +69,7 @@ async function premium() {
 }
 
 /* ------------------------------- Moderación ------------------------------- */
-const TYPE = { post: 'Publicación', comment: 'Comentario', prayer: 'Petición de oración', user: 'Perfil' };
+const TYPE = { post: 'Publicación', comment: 'Comentario', prayer: 'Petición de oración', user: 'Perfil', experience: 'Experiencia anónima' };
 async function admin({ query }) {
   const main = layout('admin');
   if (!['admin', 'moderator'].includes(state.me.role)) return mount(main, empty('shield', 'Acceso restringido', 'Solo el equipo de moderación puede ver esta página.'));

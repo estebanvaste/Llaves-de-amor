@@ -40,7 +40,7 @@ export const realtime = {
   connect() {
     source?.close();
     source = new EventSource('/api/stream');
-    for (const ev of ['post', 'notification', 'post:counts', 'prayer', 'prayer:counts', 'comment', 'report'])
+    for (const ev of ['post', 'notification', 'post:counts', 'prayer', 'prayer:counts', 'comment', 'report', 'experience'])
       source.addEventListener(ev, e => { let d; try { d = JSON.parse(e.data); } catch { return; } listeners.get(ev)?.forEach(fn => fn(d)); });
   },
   on(ev, fn) { if (!listeners.has(ev)) listeners.set(ev, new Set()); listeners.get(ev).add(fn); return () => listeners.get(ev).delete(fn); },

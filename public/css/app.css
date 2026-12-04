@@ -695,3 +695,26 @@ svg.i.sm { width: 18px; height: 18px; } svg.i.xs { width: 15px; height: 15px; } 
 .host-card { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 @media (max-width: 600px) { .book-hero { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 18px; padding: 20px; } .book-cover b { font-size: 17px; } .book-cover .k { width: 38px; height: 38px; } .book-info .desc { display: none; } .book-info .row { grid-column: 1 / -1; } }
 .btn-ghost-light { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+
+/* ------------------------- Experiencias con Dios ------------------------ */
+.exp-hero { border-radius: 24px; margin-bottom: 18px; color: #fff; overflow: hidden; background: radial-gradient(circle at 85% 10%, rgba(201,162,75,.45), transparent 45%), radial-gradient(circle at 10% 100%, rgba(214,90,120,.35), transparent 50%), linear-gradient(150deg, var(--navy-700), var(--navy-950)); }
+.exp-hero .in { padding: 30px; }
+.exp-hero h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 12px 0 10px; }
+.exp-hero p { margin: 0; color: rgba(255,255,255,.82); max-width: 52ch; }
+.exp-hero .ref { margin-top: 14px; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--gold-2); }
+.exp-hero .tag { background: rgba(255,255,255,.14); color: #fff; }
+.exp-form { padding: 18px 20px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
+.exp-label { font-weight: 700; }
+.exp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.exp-foot { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.exp-foot p { margin: 0; flex: 1 1 260px; }
+.exp { padding: 18px 20px; animation: fadeIn .4s var(--ease) both; }
+.exp-top { display: flex; align-items: center; gap: 12px; }
+.exp blockquote { margin: 14px 0 16px; padding: 0 0 0 16px; border-left: 3px solid var(--gold); font-family: var(--serif); font-size: 19px; line-height: 1.5; white-space: pre-wrap; }
+.pray-btn[disabled] { opacity: .55; cursor: default; }
+.exp-cta { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 16px; }
+.exp-cta .anon-avatar { color: var(--gold); background: var(--gold-soft); }
+.i.flip { transform: scaleX(-1); color: var(--text-3); }
+@media (max-width: 600px) { .exp-row { grid-template-columns: minmax(0, 1fr); } .exp-hero .in { padding: 22px; } .exp blockquote { font-size: 17px; } .exp-foot .btn { width: 100%; justify-content: center; } }
+.sidebar { overflow-y: auto; scrollbar-width: none; } .sidebar > * { flex-shrink: 0; }
+@media (max-height: 960px) and (min-width: 768px) { .nav-item { padding-block: 8px; } .nav-sep { margin: 8px 10px; } .sidebar .brand { padding-bottom: 14px; } .sidebar-cta { margin-top: 10px; } }

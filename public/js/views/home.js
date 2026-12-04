@@ -19,6 +19,8 @@ export async function render({ view, params, query }) {
         <button class="icon-btn" data-action="compose-kind" data-kind="testimony" aria-label="Testimonio">${icon('flame')}</button>
       </div>
     </div>
+    <a class="card exp-cta" href="/experiencias"><span class="anon-avatar">${icon('quote', 'sm')}</span>
+      <div class="grow"><b>Experiencias con Dios</b><div class="small muted">Comparte tu historia de forma anónima</div></div>${icon('left', 'sm flip')}</a>
     <div class="feed-tabs"><div class="seg"><a href="/" class="${tab === 'foryou' ? 'active' : ''}">Para ti</a>
       <a href="/?tab=siguiendo" class="${tab === 'following' ? 'active' : ''}">Siguiendo</a></div></div>
     <div class="new-posts" id="new-posts" hidden><button class="btn btn-primary btn-sm" id="show-new">${icon('up', 'sm')}Nuevas publicaciones</button></div>

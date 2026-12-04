@@ -171,6 +171,24 @@ CREATE TABLE IF NOT EXISTS prayer_updates (
   created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 
+-- Experiencias con Dios: siempre anónimas. user_id solo sirve para moderar y para
+-- que la autora pueda borrar la suya; la API nunca lo expone.
+CREATE TABLE IF NOT EXISTS experiences (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Otra',
+  place TEXT,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE INDEX IF NOT EXISTS idx_experiences_created ON experiences(created_at DESC);
+CREATE TABLE IF NOT EXISTS experience_amens (
+  experience_id INTEGER NOT NULL REFERENCES experiences(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (experience_id, user_id)
+);
+
 CREATE TABLE IF NOT EXISTS bookmarks (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
